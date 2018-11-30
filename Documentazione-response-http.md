@@ -1,4 +1,3 @@
-## Response
 Questo pacchetto si basa sulla libreria [http-foundation](https://symfony.com/doc/current/components/http_foundation.html#response) la cui implementa le funzioni per creare una risposta da mandare al Client.
 
 Questo pacchetto permette la gestione efficiente delle risposte supportando in tutto e per tutto gli standard e protocolli HTTP. Integrando response-http nel vostro progetto potrete creare facilmente obj response che potranno essere manipolati attraverso i metodi a disposizione.
