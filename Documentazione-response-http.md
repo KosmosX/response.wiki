@@ -12,34 +12,43 @@ Sono state implementate funzioni aggiuntive per la gestione delle risposte, perm
 
 ## Utilizzo
 
-**With class costructor**
+**Creazione oggetto risposta**
 
     use ResponseHTTP\Response\HttpResponse;
+    
+    //Costruttore
     $response = new HttpResponse('Content', 200, array('content-type' => 'text/html'));
 
-**With class function**
-
-    use ResponseHTTP\Response\HttpResponse;
+    //Senza costruttore, con metodo success 201
     $response = new HttpResponse();
-    return $response->data('Content', 200, array('content-type' => 'text/html'));
+    return $response->successCreated();
 
 **Risposte standard** implementati dalla classe HttpResponse sono presenti nell'interfaccia [HttpResponseInterface.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponseInterface.php)
 
 **Metodi a disposizione** per la gestione della creazione della risposta e del suo oggetto
 
-    withContent()  //Aggiunge al content un elemento
-    withContents() //Aggiunge al content elementi  
-    withLink()     //Aggiunge al content nell'array 'links':value con standard HATEOAS
-    withLinks()    //Aggiunge al content della risposta l'array 'links':values con standard HATEOAS
-    withHeader()   //Aggiunge un nuovo header alla risposta 
-    withHeaders()  //Aggiunge nuovi headers alla risposta
-    withData()     //Alias withContent per l'inserimento nel content della risposta l'array 'data':value
-Queste funzioni sono implementate nella classe [BaseHttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/BaseHttpResponse.php) per capire di quali parametri hanno bisogno
+    $response->withContent()  //Aggiunge al content un elemento key:value
+    ->withContents() //Aggiunge al content elementi  
+    ->withLink()     //Aggiunge al content 'links':value con standard HATEOAS di default
+    ->withLinks()    //Aggiunge al content più value nell'elemto 'links' (override disattivato di default)
+    ->withHeader()   //Aggiunge un nuovo header alla risposta 
+    ->withHeaders()  //Aggiunge nuovi headers alla risposta
+    ->withData()     //Alias withContent per l'inserimento nel content 'data':value
+Le funzioni sovrastanti sono implementate nella classe [BaseHttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/BaseHttpResponse.php)
 
-**Proprieta $original** è un array contente i valori originali della risposta, essi sono la rappresentazione del content, questo permette la gestione separata e avere un array chiave-valore che contiene i dati del content protetti e recuperabili attraverso la funzione `getOriginal()`
+**Proprieta $original** è un array contente i valori originali della risposta, essi sono la rappresentazione del content, questo permette la gestione separata e avere un array chiave-valore che contiene i dati del content protetti e recuperabili attraverso la funzione `getOriginal()`. Inoltre è possibile recuperare il `$content` della risposta oppure la proprietà `$data`
+
+     //Recupera la proprietà original (puoi anche cercare per key)
+     ->getOriginal()
+
+     //Recupera la proprietà content della classe HttpFoundation\Response
+     ->getContent()
+
+     //Recupera la proprietà data della classe HttpFoundation\JsonResponse (puoi anche cercare per key)
+     ->getData()
 
 ## Gestione delle Eccezzioni
-È a vostra disposizione un handler per la gestione delle eccezioni, permettendo l'intercettazione dell'errore, e restituire una risposta leggibile dal client. Per registrarlo nella vostra applicazione vi basta
+Per catturare le eccezioni e restituire una risposta di errore coerente e corretta al client, puoi utilizzare la classe [ResponseHTTP\Response\Exception\Handler](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/Handler.php), che gestisce le eccezioni e restituisce una risposta json al client 
 
      //Laravel or Lumen
      $this->app->singleton(
@@ -53,12 +62,27 @@ Queste funzioni sono implementate nella classe [BaseHttpResponse.php](https://gi
      } catch (\Exception $e) {
         //
      }
+     
+     //RESPONSE
+     {
+        'error': {
+           'message': message value of exception,
+           'code': code value of exception,
+           'status_code': 4xx,
+           'debug': {
+              'file': ...,
+              'line': ...,
+              'trace': ...,    
+        }
+     }
+    *l'elemnto debug verrà incluso solo se nel file .env il valore di RESPONSE_DEBUG sarà true.
+    **l'elemnto status_code verrà incluso solo se l'eccezione è di tipo HttpException, inoltre verranno aggiunti alla risposta anche gli headers dell'eccezione
 
-È possibile anche utilizzare una classe base per le vostre eccezioni [ErrorsException.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/ErrorsException.php)
+**Classe ErrorsException** permette di gesitere le eccezioni implementando metodi per la costruzione del messaggio e altro. È inoltre possibile utilizzare questa classe per estendere le vostre eccezioni [ErrorsException.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/ErrorsException.php)
      
 
 ## Response personalizzata
-Per creare una propria risposta con metodi e funzioni personalizzate per le proprie esigenze ma continuare ad avere i vantaggi di questo pacchetto, basta creare una nuova classe
+Per creare una propria classe risposta, con metodi e funzioni personalizzate, vi basta creare una nuova classe
 
     namespace ...;
 
@@ -67,7 +91,8 @@ Per creare una propria risposta con metodi e funzioni personalizzate per le prop
     class MyResponse extends BaseHttpResponse { 
         //your method 
     }
-**Funzione dispatcher()** permette in modo molto semplice di inizializzare e la risposta (_per veder come utilizzarlo guardare [HttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponse.php)_)
+
+**Funzione dispatcher()** permette in modo molto semplice di inizializzare la risposta (_per veder come utilizzarlo guardare [HttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponse.php)_)
 
 ## Esempi
     
