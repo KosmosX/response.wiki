@@ -1,7 +1,14 @@
-Questo pacchetto si basa sulla libreria [http-foundation](https://symfony.com/doc/current/components/http_foundation.html#response) la cui implementa le funzioni per creare una risposta da mandare al Client.
+**Questo pacchetto è compatibile con Simfony, Laravel, Lumen, e PHP >=7.2**
 
-Questo pacchetto permette la gestione efficiente delle risposte supportando in tutto e per tutto gli standard e protocolli HTTP. Integrando response-http nel vostro progetto potrete creare facilmente obj response che potranno essere manipolati attraverso i metodi a disposizione.
-
+Si basa su una delle libreria più utilizzate in php ovvero [**http-foundation**](https://symfony.com/doc/current/components/http_foundation.html#response).
+Sono state implementate funzioni aggiuntive per la gestione delle risposte, permettendo al server, di gestire in modo facile ed efficiente:
+* Risposte standard HTTP/1.1 con codice e content già di default
+* Manipolare il content in modo dinamico e prestante (anche con standard REST)
+* Aggiungere al content i link della risposta con standard HATEOAS
+* Manipolare facilmente gli headers
+* Generare facilmente etag(con un playload code.key.date codificato in base64)
+* Gestire le conditional request confrontandole con la risposta
+* (Laravel / Lumen) Trait da aggiungere ai modelli per mappare i links della risorsa
 
 ## Utilizzo
 
@@ -83,4 +90,3 @@ Per creare una propria risposta con metodi e funzioni personalizzate per le prop
     }
     
  
-
