@@ -95,7 +95,7 @@ Per creare una propria classe risposta, con metodi e funzioni personalizzate, vi
         //your method 
     }
 
-**Funzione dispatcher()** permette in modo molto semplice di inizializzare la risposta (_per veder come utilizzarlo guardare [HttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponse.php)_)
+**Funzione __preCostructor()** permette in modo molto semplice di inizializzare la risposta (_per veder come utilizzarlo guardare [HttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponse.php)_)
 
 ## Esempi
     
