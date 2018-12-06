@@ -49,3 +49,70 @@ The above functions are implemented in the [BaseHttpResponse.php](https://github
 
      ////Get the response content from HttpFoundation\JsonResponse class (you can also recover only one or more keys)
      ->getData()
+
+## Exceptions
+To capture exceptions and return a consistent and correct error response to the client, you can use the [ResponseHTTP\Response\Exception\Handler](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/Handler.php) class, which handles exceptions and returns a json response to the client
+
+     //Laravel or Lumen
+     $this->app->singleton(
+        \Illuminate\Contracts\Debug\ExceptionHandler::class,
+        \ResponseHTTP\Response\Laravel\Exceptions\Handler::class
+     )
+     
+     //PHP
+     try {
+        (new \ResponseHTTP\Response\Exceptions\Handler())->setExceptionHandler()
+     } catch (\Exception $e) {
+        //
+     }
+     
+     //RESPONSE
+     {
+        'error': {
+           'message': message value of exception,
+           'code': code value of exception,
+           'status_code': 4xx,
+           'debug': {
+              'file': ...,
+              'line': ...,
+              'trace': ...,    
+        }
+     }
+     * the debug element will be included only if the value of RESPONSE_DEBUG is true in the .env file.
+     ** the status_code element will be included only if the exception is of type HttpException, also the headers of the exception will be added to the answer
+
+**ErrorsException class** allows to exclude exceptions by implementing methods for building the message and more. You can also use this class to extend your [ErrorsException.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/ErrorsException.php)
+
+## Custom Response
+To create your own answer class, with custom methods and functions, you just need to create a new class
+
+    namespace ...;
+
+    use ResponseHTTP\Response\BaseHttpResponse; 
+
+    class MyResponse extends BaseHttpResponse { 
+        //your method 
+    }
+
+**__preCostructor() function** it allows in a very simple way to initialize the answer to see how to use it to look at [HttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponse.php)
+
+## Example
+    
+    $users = User::all();  //ex. with laravel
+    return (new HttpResponse())->data($users)
+    //RESPONSE
+    {
+       'data': {
+          {'id':1,'name':'test}
+          {'id':2,'name':'test2}   
+          {'id':N,'name':'testN}      
+       }
+    }
+
+    $users = User::all();  //ex. with laravel
+    return (new HttpResponse())->errorBadRequest()
+    //RESPONSE
+    {
+       'errors': 'Error Bad Request'
+    }
+    
