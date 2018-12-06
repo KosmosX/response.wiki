@@ -38,13 +38,16 @@ Le funzioni sovrastanti sono implementate nella classe [BaseHttpResponse.php](ht
 
 **Proprieta $original** è un array contente i valori originali della risposta, essi sono la rappresentazione del content, questo permette la gestione separata e avere un array chiave-valore che contiene i dati del content protetti e recuperabili attraverso la funzione `getOriginal()`. Inoltre è possibile recuperare il `$content` della risposta oppure la proprietà `$data`
 
-     //Recupera la proprietà original (puoi anche cercare per key)
+     //Recupera la proprietà della risposta (puoi anche recuperare solo una o più key)
+     ->getProperty()
+
+     //Recupera la proprietà original (puoi anche recuperare solo una o più key)
      ->getOriginal()
 
-     //Recupera la proprietà content della classe HttpFoundation\Response
+     //Recupera la proprietà content della classe HttpFoundation\Response (puoi anche recuperare solo una o più key)
      ->getContent()
 
-     //Recupera la proprietà data della classe HttpFoundation\JsonResponse (puoi anche cercare per key)
+     //Recupera la proprietà data della classe HttpFoundation\JsonResponse (puoi anche recuperare solo una o più key)
      ->getData()
 
 ## Gestione delle Eccezzioni
