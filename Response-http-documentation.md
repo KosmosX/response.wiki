@@ -1,18 +1,26 @@
-**This package is compatible with Simfony, Laravel, Lumen, and PHP> = 7.2**
+**This framework is compatible with Simfony, Laravel, Lumen and
+PHP >= 7.2**
 
-It is based on one of the most used library in php that is [**http-foundation**](https://symfony.com/doc/current/components/http_foundation.html#response). Additional functions for managing responses have been implemented, allowing the server to manage easily and efficiently:
+It is based upon one of the most used php library, that is [**http-foundation**](https://symfony.com/doc/current/components/http_foundation.html#response).
+It has been implemented additional functions for
+response handling, allowing the server to manage in an easy
+and efficient way:
 
-* Standard HTTP / 1.1 responses with code and content already by default
-* Manipulate content dynamically and lending (even with REST standard)
-* Add links to the content with the HATEOAS standard
-* Manipulate the headers easily
-* Easily generate etag (with a code-based playload code.key.date in base64)
-* Manage the conditional requests by comparing them with the answer
-* (Laravel / Lumen) Trait to add to models to map resource links
+* HTTP/2.0 standard responses with default content and
+code
+* Content manipulation in a fast and dynamic way (also
+with REST standards)
+* Adding response link with HATEOAS standard to content
+• Headers easy manipulation
+* Etag easy generation (with code.key.date base64
+encoded payload)
+* Conditional request handling comparing it with the
+response
+* (Laravel / Lumen) Trait to be added to models for mapping resource links 
 
-## Use
+## Usage
 
-**Creating response object**
+**Response object creation**
 
     use ResponseHTTP\Response\HttpResponse;
     
@@ -23,20 +31,26 @@ It is based on one of the most used library in php that is [**http-foundation**]
     $response = new HttpResponse();
     return $response->successCreated();
 
-**Standard responses** implemented by the HttpResponse class are present in the [HttpResponseInterface.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponseInterface.php) interface
+**Standard responses**  implemented from HttpResponse class
+are present in [HttpResponseInterface.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponseInterface.php) interface
 
-** Methods available ** for managing the creation of the response and its object
+** Methods available ** handling response and his object creation
 
     $response->withContent()  //Adds a key: value element to the content
     ->withContents() //Adds a key: value elements to the content
-    ->withLink()     //Adds to the content 'links': value with default HATEOAS standard
-    ->withLinks()    //Add more value to the content in the 'links' element (override disabled by default)
+    ->withLink()     //Adds links:value with HATEOAS standard to content as default.
+    ->withLinks()    //Adds various values into links element of content (override disabled by default)
     ->withHeader()   //Add a new header to the response
     ->withHeaders()  //Add a new headers to the response
     ->withData()     //Alias withContent for inclusion in the content 'data': value
-The above functions are implemented in the [BaseHttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/BaseHttpResponse.php) class
+Above functions are implemented into [BaseHttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/BaseHttpResponse.php) class
 
-**$original property** is an array containing the original values of the response, they are the representation of the content, this allows the separate management and have a key-value array that contains the content data protected and recoverable through the `getOriginal()`. You can also retrieve the `$content` of the response or the`$data` property
+**$original property** is an array containing response’s original
+values, they are the content representation, this allows separate
+handling and having an array key-value that contains content’s
+protected data retrievable through the `getOriginal()` function.
+Furthermore it is possible to retrieve the response’s $content or
+the $data property.
 
      //Get the response property (you can also recover only one or more keys)
      ->getProperty()
@@ -50,8 +64,10 @@ The above functions are implemented in the [BaseHttpResponse.php](https://github
      ////Get the response content from HttpFoundation\JsonResponse class (you can also recover only one or more keys)
      ->getData()
 
-## Exceptions
-To capture exceptions and return a consistent and correct error response to the client, you can use the [ResponseHTTP\Response\Exception\Handler](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/Handler.php) class, which handles exceptions and returns a json response to the client
+## Exceptions Handling
+To capture exceptions and to return a coherent and correct
+response error to the client, you can use [ResponseHTTP\Response\Exception\Handler](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/Handler.php) classs, which
+handles exceptions and returns a JSON response to the client
 
      //Laravel or Lumen
      $this->app->singleton(
@@ -78,13 +94,19 @@ To capture exceptions and return a consistent and correct error response to the 
               'trace': ...,    
         }
      }
-     * the debug element will be included only if the value of RESPONSE_DEBUG is true in the .env file.
-     ** the status_code element will be included only if the exception is of type HttpException, also the headers of the exception will be added to the answer
+     * The debug element will be included only if into .env file the
+RESPONSE_DEBUG value is set to true.
+     ** The status_code element will be included only if the exception
+is of type HttpException, moreover also the exception headers
+will be appended to the response.
 
-**ErrorsException class** allows to exclude exceptions by implementing methods for building the message and more. You can also use this class to extend your [ErrorsException.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/ErrorsException.php)
+**ErrorsException class** allows to handle exceptions
+implementing methods for message construction and other. It is
+also possible to use this class to extend your [ErrorsException.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/ErrorsException.php) exceptions
 
-## Custom Response
-To create your own answer class, with custom methods and functions, you just need to create a new class
+## Personalized Response
+To create a personal response class, with personalized
+methods and functions, it is enough to create a new class.
 
     namespace ...;
 
@@ -94,7 +116,8 @@ To create your own answer class, with custom methods and functions, you just nee
         //your method 
     }
 
-**__preCostructor() function** it allows in a very simple way to initialize the answer to see how to use it to look at [HttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponse.php)
+**__preCostructor() function** allows in a very simple way to
+initialize the response (to see how to use it, see [HttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponse.php)
 
 ## Example
     
