@@ -41,9 +41,6 @@ Le funzioni sovrastanti sono implementate nella classe [BaseHttpResponse.php](ht
      //Recupera la proprietà della risposta (puoi anche recuperare solo una o più key)
      ->getProperty()
 
-     //Recupera la proprietà original (puoi anche recuperare solo una o più key)
-     ->getOriginal()
-
      //Recupera la proprietà content della classe HttpFoundation\Response (puoi anche recuperare solo una o più key)
      ->getContent()
 
