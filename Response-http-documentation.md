@@ -55,9 +55,6 @@ the $data property.
      //Get the response property (you can also recover only one or more keys)
      ->getProperty()
 
-     //Get the response original (you can also recover only one or more keys)
-     ->getOriginal()
-
      ////Get the response content from HttpFoundation\Response class (you can also recover only one or more keys)
      ->getContent()
 
