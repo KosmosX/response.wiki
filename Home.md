@@ -1,20 +1,74 @@
-#### Let's go
+### Let's go
+**Composer**
+
+    composer require kosmosx/response
     
-    composer require fabrizio-cafolla/response-http
+**Laravel / Lumen register providers**
+
+    Kosmosx\Response\Laravel\ResponseServiceProvider
     
-    //Laravel or Lumen
-    ResponseServiceProvider (register in app)
-    
-    //Register handler Execptions (LaravelHandler or LumenHandler)
+**Register handler Execptions (LaravelHandler or LumenHandler)**
+
     $this->app->singleton(
         \Illuminate\Contracts\Debug\ExceptionHandler::class,
-        \ResponseHTTP\Response\Laravel\Exceptions\.....::class
+        \Kosmosx\Response\Laravel\Exceptions\.....::class
     );
     
-    //Use it
-    use ResponseHTTP\Response\HttpResponse;
-    use HttpResponse; (Facade alias)
+**Use**
 
+    use Kosmosx\Response\RestResponse;
+    use RestResponse; //Facade alias
+    
+    
+**PHP 7.1**
+
+    require __DIR__ . '/vendor/autoload.php';
+    $response = new Kosmosx\Response\RestResponse();
+
+    $handler = Kosmosx\Response\Exceptions\Handler();
+    $handler->setExceptionHandler();  
+    
+### Benchmark
+
+Same PC hardware (RAM: 16GB (2x8 GB) DDR4 2133 MHz, CPU: Intel Core i5 7400 Quad Core & 4 Thread 3.0GHz)
+
+**Illuminate/Response**
+
+Response weight 4.26Mb in 158~161ms 
+
+    $app = array();
+    for ($x = 0; $x <= 1000; $x++) {
+        $app[$x] = new JsonResponse(array('data'=>[true,false], "message" => 'Microservice Lumen work', "state" => "OK"));
+    }
+    return var_dump($app);
+
+**Kosmosx/Response**
+
+Response weight 3.6Mb in 148~151ms
+ 
+    $app = array();
+    for ($x = 0; $x <= 1000; $x++) {
+        $app[$x] = new RestResponse(array('data'=>[true,false], "message" => 'Microservice Lumen work', "state" => "OK"));
+    }
+    return var_dump($app);
+
+Response weight 3.6Mb in 220~223ms
+ 
+    $app = array();
+    for ($x = 0; $x <= 1000; $x++) {
+        $app[$x] = $this->response->success()
+            ->withMessage('Microservice Lumen work')
+            ->withData(true)
+            ->withData(false)
+            ->withState();
+    }
+    return var_dump($app);
+
+Results
+
+    Kosmosx/Response it is 15.50% smaller than Illuminate
+    Kosmosx/Response it is 6.3% faster than Illuminate (if use constructor)
+    
 ### Documentation 
 **en**: https://github.com/FabrizioCafolla/response-http/wiki/Response-http-documentation
 
