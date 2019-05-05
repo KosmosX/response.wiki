@@ -107,10 +107,10 @@ Per creare una propria classe risposta, con metodi e funzioni personalizzate, vi
        }
     }
 
-    `$users = User::all();  //ex. with laravel
+    $users = User::all();  //ex. with laravel
     return new RestResponse(['errors': 'Error Bad Request'],400);
     //or
-    return (new FactoryResponse())->badRequest('Error Bad Request');`
+    return (new FactoryResponse())->badRequest('Error Bad Request');
 
     {
        'errors': 'Error Bad Request'
