@@ -97,9 +97,11 @@ Per creare una propria classe risposta, con metodi e funzioni personalizzate, vi
 ## Esempi
     
     $users = User::all();  //ex. with laravel
-    return (new RestResponse())->withData($users)
-    //RESPONSE
-    {
+    return (new RestResponse())->withData($users);
+    //or
+    return (new FactoryResponse())->successData($users);
+    
+   {
        'data': {
           {'id':1,'name':'test}
           {'id':2,'name':'test2}   
@@ -107,8 +109,7 @@ Per creare una propria classe risposta, con metodi e funzioni personalizzate, vi
        }
     }
 
-    $users = User::all();  //ex. with laravel
-    return new RestResponse(['errors': 'Error Bad Request'],400);
+    return new RestResponse(['errors'=>'Error Bad Request'],400);
     //or
     return (new FactoryResponse())->badRequest('Error Bad Request');
 
