@@ -14,16 +14,16 @@ Sono state implementate funzioni aggiuntive per la gestione delle risposte, perm
 
 **Creazione oggetto risposta**
 
-    use ResponseHTTP\Response\HttpResponse;
+    use Ksmosx\Response\RestResponse;
     
     //Costruttore
-    $response = new HttpResponse('Content', 200, array('content-type' => 'text/html'));
+    $response = new RestResponse('Content', 200, array('content-type' => 'text/html'));
 
-    //Senza costruttore, con metodo success 201
-    $response = new HttpResponse();
-    return $response->successCreated();
+    //Utilizzando la factory, success 201
+    $responseFactory = new FactoryResponse();
+    return $responseFactory->success('Content');
 
-**Risposte standard** implementati dalla classe HttpResponse sono presenti nell'interfaccia [HttpResponseInterface.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponseInterface.php)
+**FactoryResponse** implementata le risposte http standard utilizzando RestResponse, i metodi a disposizione sono presenti nell'interfaccia [FactoryInterface.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Factory/FactoryInterface.php)
 
 **Metodi a disposizione** per la gestione della creazione della risposta e del suo oggetto
 
@@ -34,13 +34,15 @@ Sono state implementate funzioni aggiuntive per la gestione delle risposte, perm
     ->withHeader()   //Aggiunge un nuovo header alla risposta 
     ->withHeaders()  //Aggiunge nuovi headers alla risposta
     ->withData()     //Alias withContent per l'inserimento nel content 'data':value
-Le funzioni sovrastanti sono implementate nella classe [BaseHttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/BaseHttpResponse.php)
+Le funzioni sovrastanti sono implementate nella classe [RestResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/RestResponse.php)
 
-**Proprieta $original** è un array contente i valori originali della risposta, essi sono la rappresentazione del content, questo permette la gestione separata e avere un array chiave-valore che contiene i dati del content protetti e recuperabili attraverso la funzione `getOriginal()`. Inoltre è possibile recuperare il `$content` della risposta oppure la proprietà `$data`
+**Proprieta $metadata** è un array contente dei valori descrittivi della risposta, essi possono rappresentare e descrivere la risposta, questo può essere utile per risposte in cache o quando vengono serializzate e messe in coda per poi essere usate in altri servizi.
+     ->setProperty()     //Recupera la proprietà della risposta (puoi anche recuperare solo una o più key)
 
-     //Recupera la proprietà della risposta (puoi anche recuperare solo una o più key)
      ->getProperty()
 
+Inoltre è possibile recuperare il `$content` della risposta oppure la proprietà `$data`
+     
      //Recupera la proprietà content della classe HttpFoundation\Response (puoi anche recuperare solo una o più key)
      ->getContent()
 
@@ -48,17 +50,17 @@ Le funzioni sovrastanti sono implementate nella classe [BaseHttpResponse.php](ht
      ->getData()
 
 ## Gestione delle Eccezzioni
-Per catturare le eccezioni e restituire una risposta di errore coerente e corretta al client, puoi utilizzare la classe [ResponseHTTP\Response\Exception\Handler](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/Handler.php), che gestisce le eccezioni e restituisce una risposta json al client 
+Per catturare le eccezioni e restituire una risposta di errore coerente e corretta al client, puoi utilizzare la classe [Kosmosx\Response\Exception\Handler](https://github.com/FabrizioCafolla/response-http/blob/master/src/Exceptions/Handler.php), che gestisce le eccezioni e restituisce una risposta json al client 
 
      //Laravel or Lumen
      $this->app->singleton(
         \Illuminate\Contracts\Debug\ExceptionHandler::class,
-        \ResponseHTTP\Response\Laravel\Exceptions\Handler::class
+        \Kosmosx\Response\Laravel\Exceptions\Handler::class
      )
      
      //PHP
      try {
-        (new \ResponseHTTP\Response\Exceptions\Handler())->setExceptionHandler()
+        (new \Kosmosx\Response\Exceptions\Handler())->setExceptionHandler()
      } catch (\Exception $e) {
         //
      }
@@ -78,7 +80,7 @@ Per catturare le eccezioni e restituire una risposta di errore coerente e corret
     *l'elemnto debug verrà incluso solo se nel file .env il valore di RESPONSE_DEBUG sarà true.
     **l'elemnto status_code verrà incluso solo se l'eccezione è di tipo HttpException, inoltre verranno aggiunti alla risposta anche gli headers dell'eccezione
 
-**Classe ErrorsException** permette di gesitere le eccezioni implementando metodi per la costruzione del messaggio e altro. È inoltre possibile utilizzare questa classe per estendere le vostre eccezioni [ErrorsException.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/Exceptions/ErrorsException.php)
+**Classe ErrorsException** permette di gesitere le eccezioni implementando metodi per la costruzione del messaggio e altro. È inoltre possibile utilizzare questa classe per estendere le vostre eccezioni [ErrorsException.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Exceptions/ErrorsException.php)
      
 
 ## Response personalizzata
@@ -86,18 +88,16 @@ Per creare una propria classe risposta, con metodi e funzioni personalizzate, vi
 
     namespace ...;
 
-    use ResponseHTTP\Response\BaseHttpResponse; 
+    use Kosmosx\Response\RestResponse; 
 
-    class MyResponse extends BaseHttpResponse { 
+    class MyResponse extends RestResponse { 
         //your method 
     }
-
-**Funzione __preCostructor()** permette in modo molto semplice di inizializzare la risposta (_per veder come utilizzarlo guardare [HttpResponse.php](https://github.com/FabrizioCafolla/response-http/blob/master/src/Response/HttpResponse.php)_)
 
 ## Esempi
     
     $users = User::all();  //ex. with laravel
-    return (new HttpResponse())->data($users)
+    return (new RestResponse())->withData($users)
     //RESPONSE
     {
        'data': {
@@ -107,9 +107,11 @@ Per creare una propria classe risposta, con metodi e funzioni personalizzate, vi
        }
     }
 
-    $users = User::all();  //ex. with laravel
-    return (new HttpResponse())->errorBadRequest()
-    //RESPONSE
+    `$users = User::all();  //ex. with laravel
+    return new RestResponse(['errors': 'Error Bad Request'],400);
+    //or
+    return (new FactoryResponse())->badRequest('Error Bad Request');`
+
     {
        'errors': 'Error Bad Request'
     }
